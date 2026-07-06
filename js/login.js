@@ -11,16 +11,21 @@ let modoRegistro = false;
 
 function atualizarModoFormulario() {
   const titulo = document.querySelector("#titulo-formulario");
-  const rotuloNome = document.querySelector("#rotulo-nome");
+  const subtitulo = document.querySelector("#subtitulo-formulario");
+  const grupoNome = document.querySelector("#grupo-nome");
   const campoNome = document.querySelector("#campo-nome");
   const botao = document.querySelector("#botao-enviar");
   const alternar = document.querySelector("#alternar-modo");
 
   titulo.textContent = modoRegistro ? "Criar conta" : "Entrar";
   botao.textContent = modoRegistro ? "Criar conta" : "Entrar";
-  rotuloNome.style.display = modoRegistro ? "block" : "none";
-  campoNome.style.display = modoRegistro ? "block" : "none";
+  subtitulo.textContent = modoRegistro
+    ? "Crie sua conta para acessar a enciclopédia."
+    : "Acesse sua conta para continuar explorando a enciclopédia.";
+
+  grupoNome.classList.toggle("is-hidden", !modoRegistro);
   campoNome.required = modoRegistro;
+
   alternar.textContent = modoRegistro
     ? "Já tem conta? Entrar"
     : "Ainda não tem conta? Criar uma conta";
@@ -29,7 +34,18 @@ function atualizarModoFormulario() {
 function exibirErro(mensagem) {
   const caixa = document.querySelector("#mensagem-erro");
   caixa.textContent = mensagem;
-  caixa.style.display = mensagem ? "block" : "none";
+  caixa.classList.toggle("is-visible", Boolean(mensagem));
+}
+
+function definirCarregando(carregando) {
+  const botao = document.querySelector("#botao-enviar");
+  botao.disabled = carregando;
+  if (carregando) {
+    botao.dataset.textoOriginal = botao.textContent;
+    botao.textContent = "Enviando...";
+  } else if (botao.dataset.textoOriginal) {
+    botao.textContent = botao.dataset.textoOriginal;
+  }
 }
 
 async function tratarEnvio(evento) {
@@ -40,6 +56,7 @@ async function tratarEnvio(evento) {
   const senha = document.querySelector("#campo-senha").value;
   const nome = document.querySelector("#campo-nome").value.trim();
 
+  definirCarregando(true);
   try {
     if (modoRegistro) {
       await window.HXHApi.registrar(nome, email, senha);
@@ -50,6 +67,8 @@ async function tratarEnvio(evento) {
     window.location.href = "index.html";
   } catch (erro) {
     exibirErro(erro.message);
+  } finally {
+    definirCarregando(false);
   }
 }
 

@@ -5,38 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Entrar | Hunter x Hunter Wiki</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/api.js" defer></script>
-  <script src="js/login.js" defer></script>
+  <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
-  <main class="section" style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
-    <div class="container" style="max-width: 420px;">
-      <div class="panel">
+  <main class="auth-page">
+    <div class="container auth-shell">
+
+      <section class="auth-visual">
+        <img src="assets/imagens/geral/banner-home.jpg" alt="" loading="lazy">
+        <div class="auth-visual-overlay"></div>
+        <div class="auth-visual-content">
+          <a class="auth-brand" href="index.html">
+            <img src="assets/imagens/geral/logo-hunter-wiki.png" alt="Hunter x Hunter Wiki">
+          </a>
+          <p class="eyebrow">Enciclopédia Hunter x Hunter</p>
+          <h2>Aura, estratégia e memória de cada arco.</h2>
+          <p class="auth-visual-text">Entre para acompanhar personagens, arcos narrativos e o sistema de Nen com sua conta.</p>
+          <div class="auth-visual-stats">
+            <span class="tag">7 arcos</span>
+            <span class="tag">40+ personagens</span>
+            <span class="tag">Sistema de Nen</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-form-panel panel panel-accent">
         <p class="eyebrow">Hunter x Hunter Wiki</p>
         <h1 id="titulo-formulario">Entrar</h1>
-        <p id="mensagem-erro" class="error-box" style="display:none;"></p>
+        <p class="auth-subtitle" id="subtitulo-formulario">Acesse sua conta para continuar explorando a enciclopédia.</p>
 
-        <form id="form-login">
-          <div class="info-item" style="display:block; margin-bottom: 1rem;">
-            <label for="campo-nome" id="rotulo-nome" style="display:none;">Nome</label>
-            <input id="campo-nome" name="nome" type="text" placeholder="Nome" style="display:none; width:100%;">
+        <p id="mensagem-erro" class="error-box" role="alert"></p>
+
+        <form id="form-login" novalidate>
+          <div class="form-group is-hidden" id="grupo-nome">
+            <label class="form-label" for="campo-nome">Nome</label>
+            <input class="form-input" id="campo-nome" name="nome" type="text" placeholder="Seu nome" autocomplete="name">
           </div>
-          <div class="info-item" style="display:block; margin-bottom: 1rem;">
-            <label for="campo-email">Email</label>
-            <input id="campo-email" name="email" type="email" placeholder="seuemail@exemplo.com" required style="width:100%;">
+
+          <div class="form-group">
+            <label class="form-label" for="campo-email">Email</label>
+            <input class="form-input" id="campo-email" name="email" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
           </div>
-          <div class="info-item" style="display:block; margin-bottom: 1rem;">
-            <label for="campo-senha">Senha</label>
-            <input id="campo-senha" name="senha" type="password" placeholder="Senha" required style="width:100%;">
+
+          <div class="form-group">
+            <label class="form-label" for="campo-senha">Senha</label>
+            <input class="form-input" id="campo-senha" name="senha" type="password" placeholder="Senha" required autocomplete="current-password">
           </div>
-          <button type="submit" class="button" id="botao-enviar" style="width:100%;">Entrar</button>
+
+          <button type="submit" class="button auth-submit" id="botao-enviar">Entrar</button>
         </form>
 
-        <p style="margin-top: 1rem;">
+        <p class="auth-switch">
           <a href="#" id="alternar-modo">Ainda não tem conta? Criar uma conta</a>
         </p>
-      </div>
+
+        <a class="auth-back" href="index.html">← Voltar para a Home</a>
+      </section>
+
     </div>
   </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
 </body>
 </html>
