@@ -261,17 +261,19 @@ function exibirErro(mensagem) {
 }
 
 async function iniciarPersonagem() {
+  if (!window.HXHApi.exigirAutenticacao()) return;
+
   const id = obterParametroUrl("id");
   if (!id) return exibirErro("Nenhum personagem foi selecionado.");
 
   try {
     // Personagens e arcos são carregados juntos porque a página cruza os dois datasets.
     const respostas = await Promise.all([
-      carregarJson("data/personagens.json", "Não foi possível carregar este perfil."),
-      carregarJson("data/arco.json", "Não foi possível carregar os arcos.")
+      window.HXHApi.getPersonagens(),
+      window.HXHApi.getArcos()
     ]);
-    const personagens = respostas[0].personagens || [];
-    const arcos = respostas[1].arcos || [];
+    const personagens = respostas[0] || [];
+    const arcos = respostas[1] || [];
     const personagem = personagens.find(function (item) {
       return item.id === id;
     });

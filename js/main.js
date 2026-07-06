@@ -235,24 +235,23 @@ function renderizarHome() {
 }
 
 async function iniciarHome() {
+  if (!window.HXHApi.exigirAutenticacao()) return;
+
   configurarBannerHome();
   configurarBusca();
 
   try {
     // A Home precisa dos três datasets, então carregar em paralelo reduz espera inicial.
+    // Todos vêm agora do backend (HTTP + JWT), nunca de arquivo local.
     const respostas = await Promise.all([
-      carregarJson("data/personagens.json", "Não foi possível carregar os personagens."),
-      carregarJson("data/arco.json", "Não foi possível carregar os arcos."),
-      carregarJson("data/nem.json", "Não foi possível carregar o guia de Nen.")
+      window.HXHApi.getPersonagens(),
+      window.HXHApi.getArcos(),
+      window.HXHApi.getNen()
     ]);
 
-    const dadosPersonagens = respostas[0];
-    const dadosArcos = respostas[1];
-    const dadosNen = respostas[2];
-
-    HOME_STATE.personagens = dadosPersonagens.personagens || [];
-    HOME_STATE.arcos = dadosArcos.arcos || [];
-    HOME_STATE.nen = dadosNen.nen || null;
+    HOME_STATE.personagens = respostas[0] || [];
+    HOME_STATE.arcos = respostas[1] || [];
+    HOME_STATE.nen = respostas[2] || null;
 
     renderizarHome();
   } catch (erro) {

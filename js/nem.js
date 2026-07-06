@@ -185,15 +185,17 @@ function exibirErro(mensagem) {
 }
 
 async function iniciarNen() {
+  if (!window.HXHApi.exigirAutenticacao()) return;
+
   try {
     const respostas = await Promise.all([
-      carregarJson("data/nem.json", "Não foi possível carregar o guia de Nen."),
-      carregarJson("data/personagens.json", "Não foi possível carregar os personagens.")
+      window.HXHApi.getNen(),
+      window.HXHApi.getPersonagens()
     ]);
-    const nen = respostas[0].nen;
+    const nen = respostas[0];
 
     if (!nen) return exibirErro("As informações de Nen não foram encontradas.");
-    renderizarNen(nen, respostas[1].personagens || []);
+    renderizarNen(nen, respostas[1] || []);
   } catch (erro) {
     exibirErro(erro.message);
   }

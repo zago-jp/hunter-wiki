@@ -210,6 +210,15 @@
     nav.appendChild(linkNav("Arcos", prefixo + "#arcos", pagina === "arco.html"));
     nav.appendChild(linkNav("Nen", "nem.html", pagina === "nem.html"));
 
+    if (window.HXHApi && window.HXHApi.estaAutenticado()) {
+      var botaoSair = criarElemento("button", "button", "Sair");
+      botaoSair.type = "button";
+      botaoSair.addEventListener("click", function () {
+        window.HXHApi.logout();
+      });
+      nav.appendChild(botaoSair);
+    }
+
     inner.appendChild(brand);
     inner.appendChild(nav);
     header.appendChild(inner);

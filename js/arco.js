@@ -197,20 +197,19 @@ function exibirErro(mensagem) {
 }
 
 async function iniciarArco() {
+  if (!window.HXHApi.exigirAutenticacao()) return;
+
   const id = obterParametroUrl("id");
   if (!id) return exibirErro("Nenhum arco foi selecionado.");
 
   try {
-    // Arcos e personagens são necessários para transformar ids em cards e links navegáveis.
+    // Arco (pelo backend, com CRUD real) e personagens (espelho lido do JSON pelo backend).
     const respostas = await Promise.all([
-      carregarJson("data/arco.json", "Não foi possível carregar este arco."),
-      carregarJson("data/personagens.json", "Não foi possível carregar os personagens.")
+      window.HXHApi.getArcoPorId(id),
+      window.HXHApi.getPersonagens()
     ]);
-    const arcos = respostas[0].arcos || [];
-    const personagens = respostas[1].personagens || [];
-    const arco = arcos.find(function (item) {
-      return item.id === id;
-    });
+    const arco = respostas[0];
+    const personagens = respostas[1] || [];
 
     if (!arco) return exibirErro("Este arco não existe na enciclopédia.");
     renderizarArco(arco, personagens);
