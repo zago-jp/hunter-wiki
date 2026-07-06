@@ -1,0 +1,151 @@
+(function () {
+  "use strict";
+
+  /**
+   * Cliente da API do backend (Hunter Wiki).
+   *
+   * Centraliza:
+   * - a URL base do backend;
+   * - o armazenamento do token JWT (localStorage);
+   * - chamadas autenticadas (GET/POST/PUT/DELETE) com o header Authorization;
+   * - o redirecionamento automático para login.html quando o token
+   *   não existe ou expira (resposta 401).
+   *
+   * Nenhuma página deve mais usar fetch() direto em arquivo local (data/*.json).
+   * Toda leitura de dados passa por aqui, que por sua vez conversa com a API.
+   */
+
+  const API_BASE_URL = "http://localhost:3000";
+  const CHAVE_TOKEN = "hxh_token";
+
+  function obterToken() {
+    return localStorage.getItem(CHAVE_TOKEN);
+  }
+
+  function definirToken(token) {
+    localStorage.setItem(CHAVE_TOKEN, token);
+  }
+
+  function limparToken() {
+    localStorage.removeItem(CHAVE_TOKEN);
+  }
+
+  function estaAutenticado() {
+    return Boolean(obterToken());
+  }
+
+  // Chamada em toda página protegida antes de renderizar qualquer coisa.
+  // Se não houver token, manda o usuário para o login e interrompe o fluxo da página.
+  function exigirAutenticacao() {
+    if (estaAutenticado()) return true;
+    window.location.href = "login.html";
+    return false;
+  }
+
+  function irParaLogin() {
+    limparToken();
+    window.location.href = "login.html";
+  }
+
+  async function requisitar(caminho, opcoes) {
+    const config = opcoes || {};
+    const cabecalhos = Object.assign({ "Content-Type": "application/json" }, config.headers || {});
+    const token = obterToken();
+
+    if (token) cabecalhos.Authorization = "Bearer " + token;
+
+    let resposta;
+    try {
+      resposta = await fetch(API_BASE_URL + caminho, {
+        method: config.method || "GET",
+        headers: cabecalhos,
+        body: config.body ? JSON.stringify(config.body) : undefined
+      });
+    } catch (erro) {
+      throw new Error("Não foi possível conectar ao servidor. Verifique se o backend está rodando em " + API_BASE_URL + ".");
+    }
+
+    // Token ausente/expirado/inválido: qualquer rota protegida responde 401.
+    if (resposta.status === 401) {
+      irParaLogin();
+      throw new Error("Sessão expirada. Faça login novamente.");
+    }
+
+    if (!resposta.ok) {
+      let detalhe = "Erro " + resposta.status;
+      try {
+        const corpo = await resposta.json();
+        detalhe = corpo.erro || detalhe;
+      } catch (_) {
+        // resposta sem corpo JSON; mantém a mensagem padrão
+      }
+      throw new Error(detalhe);
+    }
+
+    if (resposta.status === 204) return null;
+    return resposta.json();
+  }
+
+  // --- Autenticação ---
+
+  async function login(email, senha) {
+    const resposta = await fetch(API_BASE_URL + "/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, senha: senha })
+    });
+
+    const corpo = await resposta.json().catch(function () { return {}; });
+    if (!resposta.ok) throw new Error(corpo.erro || "Credenciais inválidas.");
+
+    definirToken(corpo.token);
+    return corpo;
+  }
+
+  async function registrar(nome, email, senha) {
+    const resposta = await fetch(API_BASE_URL + "/auth/registro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: nome, email: email, senha: senha })
+    });
+
+    const corpo = await resposta.json().catch(function () { return {}; });
+    if (!resposta.ok) throw new Error(corpo.erro || "Não foi possível criar a conta.");
+    return corpo;
+  }
+
+  function logout() {
+    irParaLogin();
+  }
+
+  // --- Dados da enciclopédia (via backend, nunca via arquivo local) ---
+
+  function getArcos() {
+    return requisitar("/arcos");
+  }
+
+  function getArcoPorId(id) {
+    return requisitar("/arcos/" + encodeURIComponent(id));
+  }
+
+  function getPersonagens() {
+    return requisitar("/personagens");
+  }
+
+  function getNen() {
+    return requisitar("/nen");
+  }
+
+  window.HXHApi = {
+    API_BASE_URL: API_BASE_URL,
+    estaAutenticado: estaAutenticado,
+    exigirAutenticacao: exigirAutenticacao,
+    login: login,
+    registrar: registrar,
+    logout: logout,
+    getArcos: getArcos,
+    getArcoPorId: getArcoPorId,
+    getPersonagens: getPersonagens,
+    getNen: getNen
+  };
+})();

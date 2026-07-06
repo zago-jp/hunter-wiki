@@ -1,0 +1,191 @@
+{
+  "nen": {
+    "introducao": {
+      "titulo": "Nen",
+      "descricao": "Nen é a técnica que permite controlar a aura. Em Hunter x Hunter, ele transforma força, personalidade e estratégia em habilidades únicas."
+    },
+    "aura": {
+      "descricao": "Aura é a energia vital produzida por todos os seres vivos.",
+      "importancia": "Controlar a aura permite proteger o corpo, atacar com precisão e criar técnicas especiais.",
+      "risco": "Uso incorreto ou juramentos extremos podem esgotar o usuário ou colocar sua vida em risco."
+    },
+    "tecnicas_basicas": [
+      {
+        "nome": "Ten",
+        "descricao": "Mantém a aura ao redor do corpo.",
+        "funcao": "Defesa e estabilidade."
+      },
+      {
+        "nome": "Zetsu",
+        "descricao": "Fecha os poros de aura e oculta a presença.",
+        "funcao": "Furtividade e recuperação."
+      },
+      {
+        "nome": "Ren",
+        "descricao": "Aumenta a quantidade de aura liberada.",
+        "funcao": "Pressão, força e preparo para combate."
+      },
+      {
+        "nome": "Hatsu",
+        "descricao": "Expressa a aura como habilidade individual.",
+        "funcao": "Técnica pessoal ligada ao tipo de Nen."
+      }
+    ],
+    "tecnicas_avancadas": [
+      {
+        "nome": "Gyo",
+        "descricao": "Concentra aura em uma parte do corpo.",
+        "funcao": "Percepção e ataque localizado."
+      },
+      {
+        "nome": "In",
+        "descricao": "Esconde aura já manifestada.",
+        "funcao": "Engano e armadilhas."
+      },
+      {
+        "nome": "En",
+        "descricao": "Expande a aura ao redor do usuário.",
+        "funcao": "Detecção de presença."
+      },
+      {
+        "nome": "Shu",
+        "descricao": "Envolve objetos com aura.",
+        "funcao": "Fortalecer armas e ferramentas."
+      },
+      {
+        "nome": "Ko",
+        "descricao": "Concentra quase toda a aura em um ponto.",
+        "funcao": "Ataque ou defesa decisiva."
+      },
+      {
+        "nome": "Ken",
+        "descricao": "Mantém Ren distribuído pelo corpo.",
+        "funcao": "Defesa prolongada."
+      },
+      {
+        "nome": "Ryu",
+        "descricao": "Distribui aura entre ataque e defesa durante a luta.",
+        "funcao": "Controle fino em combate."
+      }
+    ],
+    "tipos": [
+      {
+        "nome": "Reforço",
+        "descricao": "Aumenta força, resistência ou cura.",
+        "estilo_uso": "Combate direto.",
+        "personagem_exemplo_id": "gon-freecss"
+      },
+      {
+        "nome": "Transformação",
+        "descricao": "Altera as propriedades da aura.",
+        "estilo_uso": "Técnicas flexíveis e criativas.",
+        "personagem_exemplo_id": "killua-zoldyck"
+      },
+      {
+        "nome": "Materialização",
+        "descricao": "Cria objetos com aura.",
+        "estilo_uso": "Ferramentas com regras específicas.",
+        "personagem_exemplo_id": "kurapika"
+      },
+      {
+        "nome": "Emissão",
+        "descricao": "Projeta aura para longe do corpo.",
+        "estilo_uso": "Ataques à distância.",
+        "personagem_exemplo_id": "razor"
+      },
+      {
+        "nome": "Manipulação",
+        "descricao": "Controla pessoas, objetos ou ações.",
+        "estilo_uso": "Controle e restrição.",
+        "personagem_exemplo_id": "illumi-zoldyck"
+      },
+      {
+        "nome": "Especialização",
+        "descricao": "Habilidades que não se encaixam nos outros tipos.",
+        "estilo_uso": "Efeitos raros e únicos.",
+        "personagem_exemplo_id": "chrollo-lucilfer"
+      }
+    ],
+    "condicoes_e_restricoes": {
+      "descricao": "Condições e restrições são regras que o usuário impõe à própria habilidade.",
+      "por_que_aumentam_poder": "Quanto maior o risco ou a limitação, maior pode ser o ganho de aura e eficiência.",
+      "exemplos": [
+        {
+          "personagem_id": "kurapika",
+          "nome": "Kurapika",
+          "descricao": "Usa correntes com regras severas contra a Trupe Fantasma."
+        },
+        {
+          "personagem_id": "gon-freecss",
+          "nome": "Gon",
+          "descricao": "Sacrifica o próprio futuro para obter poder extremo contra Neferpitou."
+        },
+        {
+          "personagem_id": "genthru",
+          "nome": "Genthru",
+          "descricao": "Explica as regras de suas bombas para ativar a ameaça com mais força."
+        }
+      ]
+    },
+    "exemplos": [
+      {
+        "personagem_id": "gon-freecss",
+        "nome": "Gon Freecss",
+        "tipo": "Reforço",
+        "habilidade": "Jajanken"
+      },
+      {
+        "personagem_id": "killua-zoldyck",
+        "nome": "Killua Zoldyck",
+        "tipo": "Transformação",
+        "habilidade": "Godspeed"
+      },
+      {
+        "personagem_id": "kurapika",
+        "nome": "Kurapika",
+        "tipo": "Materialização / Especialização",
+        "habilidade": "Correntes"
+      },
+      {
+        "personagem_id": "chrollo-lucilfer",
+        "nome": "Chrollo Lucilfer",
+        "tipo": "Especialização",
+        "habilidade": "Skill Hunter"
+      },
+      {
+        "personagem_id": "hisoka-morow",
+        "nome": "Hisoka Morow",
+        "tipo": "Transformação",
+        "habilidade": "Bungee Gum"
+      },
+      {
+        "personagem_id": "meruem",
+        "nome": "Meruem",
+        "tipo": "Especialização",
+        "habilidade": "Síntese de aura"
+      }
+    ],
+    "glossario": [
+      {
+        "termo": "Aura",
+        "definicao": "Energia vital usada nas técnicas de Nen."
+      },
+      {
+        "termo": "Hatsu",
+        "definicao": "Expressão individual da aura de cada usuário."
+      },
+      {
+        "termo": "Afinidade",
+        "definicao": "Tipo natural de Nen de uma pessoa."
+      },
+      {
+        "termo": "Condição",
+        "definicao": "Regra que limita uma habilidade em troca de mais força."
+      },
+      {
+        "termo": "Restrição",
+        "definicao": "Preço ou risco assumido para aumentar o poder."
+      }
+    ]
+  }
+}

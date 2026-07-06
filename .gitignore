@@ -1,0 +1,46 @@
+# ===== Node / Backend =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json.bak
+
+# Variáveis de ambiente (nunca versionar segredos/JWT_SECRET)
+.env
+.env.*
+!.env.example
+
+# Banco de dados SQLite (gerado pelo seed/uso local)
+*.sqlite
+*.sqlite3
+database.sqlite
+
+# Cobertura de testes / Jest
+coverage/
+.nyc_output/
+
+# Logs
+logs/
+*.log
+
+# ===== Front-end =====
+# Caso algum dia rode build/bundler
+dist/
+build/
+
+# ===== Editores / IDEs =====
+.vscode/*
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ===== Sistema Operacional =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Diversos =====
+*.tmp
+*.bak
+.cache/

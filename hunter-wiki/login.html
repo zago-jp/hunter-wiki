@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar | Hunter x Hunter Wiki</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/login.js" defer></script>
+</head>
+<body>
+  <main class="section" style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+    <div class="container" style="max-width: 420px;">
+      <div class="panel">
+        <p class="eyebrow">Hunter x Hunter Wiki</p>
+        <h1 id="titulo-formulario">Entrar</h1>
+        <p id="mensagem-erro" class="error-box" style="display:none;"></p>
+
+        <form id="form-login">
+          <div class="info-item" style="display:block; margin-bottom: 1rem;">
+            <label for="campo-nome" id="rotulo-nome" style="display:none;">Nome</label>
+            <input id="campo-nome" name="nome" type="text" placeholder="Nome" style="display:none; width:100%;">
+          </div>
+          <div class="info-item" style="display:block; margin-bottom: 1rem;">
+            <label for="campo-email">Email</label>
+            <input id="campo-email" name="email" type="email" placeholder="seuemail@exemplo.com" required style="width:100%;">
+          </div>
+          <div class="info-item" style="display:block; margin-bottom: 1rem;">
+            <label for="campo-senha">Senha</label>
+            <input id="campo-senha" name="senha" type="password" placeholder="Senha" required style="width:100%;">
+          </div>
+          <button type="submit" class="button" id="botao-enviar" style="width:100%;">Entrar</button>
+        </form>
+
+        <p style="margin-top: 1rem;">
+          <a href="#" id="alternar-modo">Ainda não tem conta? Criar uma conta</a>
+        </p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
