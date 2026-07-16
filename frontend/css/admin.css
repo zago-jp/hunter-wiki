@@ -1,0 +1,337 @@
+/* -----------------------------------------------------
+   1. ESTRUTURA GERAL
+----------------------------------------------------- */
+
+.admin-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 34px 16px 64px;
+}
+
+.admin-intro {
+  margin-bottom: 28px;
+}
+
+/* -----------------------------------------------------
+   2. ABAS (ARCOS / PERSONAGENS / NEN)
+----------------------------------------------------- */
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.admin-tabs button {
+  min-height: 38px;
+  padding: 8px 16px;
+
+  border: 1px solid var(--line);
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.9rem;
+
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.admin-tabs button:hover {
+  border-color: rgba(230, 200, 87, 0.4);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.admin-tabs button:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.admin-tabs button[aria-selected="true"] {
+  border-color: transparent;
+  background: var(--accent);
+  color: #15140c;
+}
+
+/* -----------------------------------------------------
+   3. PAINÉIS DE CADA ENTIDADE
+----------------------------------------------------- */
+
+.admin-painel {
+  display: none;
+}
+
+.admin-painel.ativo {
+  display: block;
+  animation: admin-entrada 0.25s ease both;
+}
+
+@keyframes admin-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-painel h2 {
+  margin-bottom: 4px;
+  font-size: 1.6rem;
+}
+
+.admin-painel > p {
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.admin-layout {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+/* -----------------------------------------------------
+   4. TABELA DE REGISTROS
+----------------------------------------------------- */
+
+.admin-tabela-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(18, 26, 36, 0.94);
+}
+
+table.admin-tabela {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+table.admin-tabela thead th {
+  padding: 10px 12px;
+
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+
+  color: var(--soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+table.admin-tabela td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--text);
+}
+
+table.admin-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+table.admin-tabela tbody tr:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+table.admin-tabela img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--bg-soft);
+}
+
+/* Ações (editar / excluir) dentro da tabela */
+table.admin-tabela td:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+table.admin-tabela button {
+  min-height: 30px;
+  padding: 5px 10px;
+
+  border: 1px solid var(--line);
+  border-radius: 6px;
+
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+table.admin-tabela button:hover {
+  border-color: rgba(90, 212, 200, 0.5);
+  background: rgba(90, 212, 200, 0.14);
+}
+
+table.admin-tabela button.admin-botao-excluir:hover {
+  border-color: rgba(230, 90, 90, 0.5);
+  background: rgba(230, 90, 90, 0.14);
+  color: #f2b3b3;
+}
+
+/* Estado vazio da tabela */
+table.admin-tabela .admin-tabela-vazia td {
+  padding: 24px 12px;
+  color: var(--soft);
+  text-align: center;
+}
+
+/* -----------------------------------------------------
+   5. FORMULÁRIO
+----------------------------------------------------- */
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(18, 26, 36, 0.96);
+}
+
+.admin-form h3 {
+  font-size: 1.05rem;
+}
+
+.admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  color: var(--soft);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-form input,
+.admin-form textarea {
+  min-height: 42px;
+  padding: 10px 12px;
+
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-form input::placeholder,
+.admin-form textarea::placeholder {
+  color: var(--soft);
+}
+
+.admin-form input:hover,
+.admin-form textarea:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-form input:focus,
+.admin-form textarea:focus {
+  border-color: var(--accent-2);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(90, 212, 200, 0.16);
+}
+
+.admin-form textarea {
+  min-height: 110px;
+  resize: vertical;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* Mensagens de status do formulário */
+.admin-mensagem {
+  min-height: 20px;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.admin-mensagem.erro {
+  color: #f2b3b3;
+}
+
+.admin-mensagem.sucesso {
+  color: #8fe3a4;
+}
+
+/* Ações do formulário (salvar / cancelar) */
+.admin-form-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-form-acoes .button {
+  flex: 1 1 auto;
+}
+
+#arco-botao-cancelar,
+#personagem-botao-cancelar,
+#nen-botao-cancelar {
+  min-height: 42px;
+  padding: 10px 14px;
+
+  border: 1px solid var(--line);
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+#arco-botao-cancelar:hover,
+#personagem-botao-cancelar:hover,
+#nen-botao-cancelar:hover {
+  border-color: rgba(230, 90, 90, 0.4);
+  color: #f2b3b3;
+}
+
+/* -----------------------------------------------------
+   6. RESPONSIVIDADE — DESKTOP
+----------------------------------------------------- */
+
+@media (min-width: 900px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  }
+
+  /* Formulário fica fixo ao rolar a tabela */
+  .admin-form {
+    position: sticky;
+    top: 20px;
+  }
+}
