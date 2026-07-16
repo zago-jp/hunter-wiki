@@ -67,13 +67,13 @@ async function buscarPorId(req, res) {
 
 async function criar(req, res) {
   try {
-    const { titulo, descricao, imagem, ordem } = req.body;
+    const { titulo, descricao, imagem, ordem, slug } = req.body;
 
     if (!titulo || !descricao) {
       return res.status(400).json({ erro: "Título e descrição são obrigatórios." });
     }
 
-    const arco = await Arco.create({ titulo, descricao, imagem, ordem });
+    const arco = await Arco.create({ titulo, descricao, imagem, ordem, slug });
     return res.status(201).json(arco);
   } catch (erro) {
     return res.status(500).json({ erro: "Erro ao criar arco.", detalhes: erro.message });
@@ -87,8 +87,13 @@ async function atualizar(req, res) {
       return res.status(404).json({ erro: "Arco não encontrado." });
     }
 
-    const { titulo, descricao, imagem, ordem } = req.body;
-    await arco.update({ titulo, descricao, imagem, ordem });
+    const { titulo, descricao, imagem, ordem, slug } = req.body;
+    const atualizacoes = { titulo, descricao, imagem, ordem, slug };
+    Object.keys(atualizacoes).forEach((chave) => {
+      if (atualizacoes[chave] === undefined) delete atualizacoes[chave];
+    });
+
+    await arco.update(atualizacoes);
 
     return res.status(200).json(arco);
   } catch (erro) {

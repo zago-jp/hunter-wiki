@@ -128,12 +128,56 @@
     return requisitar("/arcos/" + encodeURIComponent(id));
   }
 
+  function criarArco(dados) {
+    return requisitar("/arcos", { method: "POST", body: dados });
+  }
+
+  function atualizarArco(id, dados) {
+    return requisitar("/arcos/" + encodeURIComponent(id), { method: "PUT", body: dados });
+  }
+
+  function removerArco(id) {
+    return requisitar("/arcos/" + encodeURIComponent(id), { method: "DELETE" });
+  }
+
   function getPersonagens() {
     return requisitar("/personagens");
   }
 
+  function getPersonagemPorId(id) {
+    return requisitar("/personagens/" + encodeURIComponent(id));
+  }
+
+  function criarPersonagem(dados) {
+    return requisitar("/personagens", { method: "POST", body: dados });
+  }
+
+  function atualizarPersonagem(id, dados) {
+    return requisitar("/personagens/" + encodeURIComponent(id), { method: "PUT", body: dados });
+  }
+
+  function removerPersonagem(id) {
+    return requisitar("/personagens/" + encodeURIComponent(id), { method: "DELETE" });
+  }
+
   function getNen() {
     return requisitar("/nen");
+  }
+
+  function getSecoesNen() {
+    return requisitar("/nen/secoes");
+  }
+
+  function criarSecaoNen(dados) {
+    return requisitar("/nen/secoes", { method: "POST", body: dados });
+  }
+
+  function atualizarSecaoNen(id, dados) {
+    return requisitar("/nen/secoes/" + encodeURIComponent(id), { method: "PUT", body: dados });
+  }
+
+  function removerSecaoNen(id) {
+    return requisitar("/nen/secoes/" + encodeURIComponent(id), { method: "DELETE" });
   }
 
   window.HXHApi = {
@@ -145,7 +189,18 @@
     logout: logout,
     getArcos: getArcos,
     getArcoPorId: getArcoPorId,
+    criarArco: criarArco,
+    atualizarArco: atualizarArco,
+    removerArco: removerArco,
     getPersonagens: getPersonagens,
-    getNen: getNen
+    getPersonagemPorId: getPersonagemPorId,
+    criarPersonagem: criarPersonagem,
+    atualizarPersonagem: atualizarPersonagem,
+    removerPersonagem: removerPersonagem,
+    getNen: getNen,
+    getSecoesNen: getSecoesNen,
+    criarSecaoNen: criarSecaoNen,
+    atualizarSecaoNen: atualizarSecaoNen,
+    removerSecaoNen: removerSecaoNen
   };
 })();

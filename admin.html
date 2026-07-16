@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel administrativo: criar, editar e remover arcos, personagens e seções de Nen via API.">
+  <title>Admin | Hunter x Hunter Wiki</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/admin.js" defer></script>
+  <style>
+    /* Estilos mínimos do painel admin — funcionam mesmo sem css/style.css,
+       e se somam a ele quando presente. */
+    .admin-main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+    .admin-tabs button { padding: 8px 16px; border: 1px solid #ccc; background: #fff; cursor: pointer; border-radius: 6px; }
+    .admin-tabs button[aria-selected="true"] { background: #222; color: #fff; border-color: #222; }
+    .admin-painel { display: none; }
+    .admin-painel.ativo { display: block; }
+    .admin-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 24px; align-items: start; }
+    .admin-tabela-wrap { overflow-x: auto; border: 1px solid #ddd; border-radius: 8px; }
+    table.admin-tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.admin-tabela th, table.admin-tabela td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+    table.admin-tabela img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
+    table.admin-tabela button { margin-right: 6px; cursor: pointer; }
+    .admin-form { border: 1px solid #ddd; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .admin-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+    .admin-form input, .admin-form textarea { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+    .admin-form textarea { min-height: 110px; font-family: monospace; font-size: 12px; }
+    .admin-form-acoes { display: flex; gap: 8px; }
+    .admin-mensagem { min-height: 20px; font-size: 13px; }
+    .admin-mensagem.erro { color: #b00020; }
+    .admin-mensagem.sucesso { color: #0a7d2c; }
+    .admin-intro { margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="admin-main">
+    <div class="admin-intro">
+      <p class="eyebrow">Área restrita</p>
+      <h1>Painel administrativo</h1>
+      <p>Crie, edite e remova arcos, personagens e seções do guia de Nen diretamente pela API. Todas as ações abaixo usam as rotas protegidas por JWT do back-end.</p>
+    </div>
+
+    <div class="admin-tabs" role="tablist" aria-label="Entidades administráveis">
+      <button type="button" data-aba="arcos" role="tab" aria-selected="true">Arcos</button>
+      <button type="button" data-aba="personagens" role="tab" aria-selected="false">Personagens</button>
+      <button type="button" data-aba="nen" role="tab" aria-selected="false">Seções de Nen</button>
+    </div>
+
+    <!-- Arcos -->
+    <section class="admin-painel ativo" id="painel-arcos" aria-labelledby="titulo-arcos">
+      <h2 id="titulo-arcos">Arcos</h2>
+      <div class="admin-layout">
+        <div class="admin-tabela-wrap">
+          <table class="admin-tabela">
+            <thead>
+              <tr><th>Imagem</th><th>Título</th><th>Ordem</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="tabela-arcos"></tbody>
+          </table>
+        </div>
+        <form class="admin-form" id="form-arcos">
+          <h3 id="form-arcos-titulo">Novo arco</h3>
+          <input type="hidden" id="arco-id">
+          <label>Título
+            <input type="text" id="arco-titulo" required>
+          </label>
+          <label>Descrição
+            <textarea id="arco-descricao" required></textarea>
+          </label>
+          <label>Imagem (URL ou caminho)
+            <input type="text" id="arco-imagem">
+          </label>
+          <label>Ordem
+            <input type="number" id="arco-ordem" value="0">
+          </label>
+          <div class="admin-mensagem" id="arco-mensagem" role="status"></div>
+          <div class="admin-form-acoes">
+            <button type="submit" class="button" id="arco-botao-salvar">Criar arco</button>
+            <button type="button" id="arco-botao-cancelar">Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Personagens -->
+    <section class="admin-painel" id="painel-personagens" aria-labelledby="titulo-personagens">
+      <h2 id="titulo-personagens">Personagens</h2>
+      <div class="admin-layout">
+        <div class="admin-tabela-wrap">
+          <table class="admin-tabela">
+            <thead>
+              <tr><th>Imagem</th><th>Nome</th><th>Grupo</th><th>Ordem</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="tabela-personagens"></tbody>
+          </table>
+        </div>
+        <form class="admin-form" id="form-personagens">
+          <h3 id="form-personagens-titulo">Novo personagem</h3>
+          <input type="hidden" id="personagem-id">
+          <label>Nome
+            <input type="text" id="personagem-nome" required>
+          </label>
+          <label>Descrição completa
+            <textarea id="personagem-descricao" required></textarea>
+          </label>
+          <label>Descrição curta
+            <input type="text" id="personagem-descricao-curta">
+          </label>
+          <label>Grupo
+            <input type="text" id="personagem-grupo">
+          </label>
+          <label>Subgrupo
+            <input type="text" id="personagem-subgrupo">
+          </label>
+          <label>Imagem (URL ou caminho)
+            <input type="text" id="personagem-imagem">
+          </label>
+          <label>Ordem
+            <input type="number" id="personagem-ordem" value="0">
+          </label>
+          <div class="admin-mensagem" id="personagem-mensagem" role="status"></div>
+          <div class="admin-form-acoes">
+            <button type="submit" class="button" id="personagem-botao-salvar">Criar personagem</button>
+            <button type="button" id="personagem-botao-cancelar">Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Nen -->
+    <section class="admin-painel" id="painel-nen" aria-labelledby="titulo-nen">
+      <h2 id="titulo-nen">Seções do guia de Nen</h2>
+      <p>O conteúdo de cada seção é uma estrutura JSON (objeto ou lista), igual ao que a página de Nen exibe.</p>
+      <div class="admin-layout">
+        <div class="admin-tabela-wrap">
+          <table class="admin-tabela">
+            <thead>
+              <tr><th>Slug</th><th>Título</th><th>Ordem</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="tabela-nen"></tbody>
+          </table>
+        </div>
+        <form class="admin-form" id="form-nen">
+          <h3 id="form-nen-titulo">Nova seção</h3>
+          <input type="hidden" id="nen-id">
+          <label>Slug (identificador único)
+            <input type="text" id="nen-slug" required>
+          </label>
+          <label>Título
+            <input type="text" id="nen-titulo" required>
+          </label>
+          <label>Imagem (opcional)
+            <input type="text" id="nen-imagem">
+          </label>
+          <label>Ordem
+            <input type="number" id="nen-ordem" value="0">
+          </label>
+          <label>Conteúdo (JSON)
+            <textarea id="nen-conteudo" required>{}</textarea>
+          </label>
+          <div class="admin-mensagem" id="nen-mensagem" role="status"></div>
+          <div class="admin-form-acoes">
+            <button type="submit" class="button" id="nen-botao-salvar">Criar seção</button>
+            <button type="button" id="nen-botao-cancelar">Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

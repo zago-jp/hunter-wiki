@@ -10,7 +10,6 @@
 const {
   criarElemento,
   limpar,
-  carregarJson,
   textoSeguro,
   temItens,
   adicionarSeExistir,

@@ -22,17 +22,6 @@
     while (elemento && elemento.firstChild) elemento.removeChild(elemento.firstChild);
   }
 
-  async function carregarJson(caminho, mensagemErro) {
-    try {
-      // Evita que o Live Server entregue uma versão antiga dos JSONs durante ajustes locais.
-      var resposta = await fetch(caminho, { cache: "no-store" });
-      if (!resposta.ok) throw new Error("HTTP " + resposta.status);
-      return await resposta.json();
-    } catch (erro) {
-      throw new Error(mensagemErro || "Não foi possível carregar as informações da enciclopédia.");
-    }
-  }
-
   function textoSeguro(valor, fallback) {
     if (valor === undefined || valor === null || valor === "") return fallback || "";
     return String(valor);
@@ -211,6 +200,8 @@
     nav.appendChild(linkNav("Nen", "nem.html", pagina === "nem.html"));
 
     if (window.HXHApi && window.HXHApi.estaAutenticado()) {
+      nav.appendChild(linkNav("Admin", "admin.html", pagina === "admin.html"));
+
       var botaoSair = criarElemento("button", "button", "Sair");
       botaoSair.type = "button";
       botaoSair.addEventListener("click", function () {
@@ -245,7 +236,6 @@
     // API mínima usada pelos scripts de página; funções internas ficam privadas no IIFE.
     criarElemento: criarElemento,
     limpar: limpar,
-    carregarJson: carregarJson,
     textoSeguro: textoSeguro,
     normalizarTexto: normalizarTexto,
     temItens: temItens,

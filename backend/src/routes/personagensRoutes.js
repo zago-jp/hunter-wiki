@@ -1,20 +1,20 @@
 const express = require("express");
-const path = require("path");
-const fs = require("fs");
 const router = express.Router();
 const autenticar = require("../middlewares/authMiddleware");
+const {
+  listar,
+  buscarPorId,
+  criar,
+  atualizar,
+  remover
+} = require("../controllers/personagemController");
 
 router.use(autenticar);
 
-router.get("/", (req, res) => {
-  try {
-    const caminho = path.join(__dirname, "..", "..", "data", "personagens.json");
-    const conteudo = fs.readFileSync(caminho, "utf-8");
-    const dados = JSON.parse(conteudo);
-    return res.status(200).json(dados.personagens || []);
-  } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao carregar personagens.", detalhes: erro.message });
-  }
-});
+router.get("/", listar);
+router.get("/:id", buscarPorId);
+router.post("/", criar);
+router.put("/:id", atualizar);
+router.delete("/:id", remover);
 
 module.exports = router;
