@@ -2,6 +2,8 @@
 
 Enciclopédia web de Hunter × Hunter com páginas de arcos, personagens e Nen. A interface em HTML, CSS e JavaScript consome uma API REST em Express. Os dados ficam em SQLite via Sequelize, e o painel de gerenciamento permite cadastrar, editar e remover conteúdo.
 
+![Banner usado na página inicial da Hunter Wiki](frontend/assets/imagens/geral/banner-home.jpg)
+
 ## Executar localmente
 
 Use Node.js 24 LTS, npm e Python 3 para servir a interface. Em um terminal, a partir da raiz do repositório:
@@ -36,6 +38,13 @@ As rotas de conteúdo exigem um JWT. Na configuração atual, o painel usa a mes
 
 ## Testes
 
-Dentro de `backend/`, execute `npm test -- --runInBand`. A suíte usa Jest, Supertest e um banco SQLite em memória. Ela cobre cadastro e login, acesso com e sem token e o CRUD de arcos, personagens e seções de Nen.
+Dentro de `backend/`, execute `npm test -- --runInBand`. A suíte usa Jest, Supertest e um banco SQLite em memória. Os quatro arquivos declaram 25 casos de integração.
+
+| Arquivo | Casos | O que verifica |
+| --- | ---: | --- |
+| [Autenticação](backend/tests/auth.test.js) | 4 | Cadastro, e-mail duplicado, login e senha incorreta |
+| [Arcos](backend/tests/arcos.test.js) | 6 | Acesso autenticado, operações de cadastro e arco inexistente |
+| [Personagens](backend/tests/personagens.test.js) | 7 | Acesso, cadastro, consulta, alteração, remoção e validação de campos |
+| [Nen](backend/tests/nen.test.js) | 8 | Operações sobre as seções, validação de campos e consulta ao guia completo |
 
 Veja o [guia da API](backend/README.md) para o contrato dos endpoints e o [guia da interface](frontend/README.md) para o fluxo das páginas e do painel.
