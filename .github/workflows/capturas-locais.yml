@@ -1,0 +1,66 @@
+name: Registrar demonstração local
+on:
+  push:
+    branches: [validacao/capturas-locais]
+permissions:
+  contents: read
+jobs:
+  captura:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Rodar a wiki em localhost e capturar o fluxo
+        shell: bash
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 48)"
+          (cd backend && npm ci && npm run seed)
+          (cd backend && npm start) > "$RUNNER_TEMP/wiki.log" 2>&1 &
+          python -m http.server 5500 --bind 127.0.0.1 --directory frontend > "$RUNNER_TEMP/frontend.log" 2>&1 &
+          npm install --prefix "$RUNNER_TEMP/captura" playwright
+          "$RUNNER_TEMP/captura/node_modules/.bin/playwright" install chromium
+          cat > "$RUNNER_TEMP/captura/demo.cjs" <<'JS'
+          const { chromium } = require('playwright');
+          const { randomBytes } = require('node:crypto');
+          const { execFileSync } = require('node:child_process');
+          (async () => {
+            const navegador = await chromium.launch();
+            try {
+              const pagina = await navegador.newPage({ viewport: {width: 1100, height: 760} });
+              await pagina.goto('http://localhost:5500/login.html');
+              await pagina.locator('#alternar-modo').click();
+              await pagina.locator('#campo-nome').fill('Demonstração');
+              await pagina.locator('#campo-email').fill('demo@example.invalid');
+              await pagina.locator('#campo-senha').fill(randomBytes(20).toString('hex'));
+              await pagina.locator('#botao-enviar').click();
+              await pagina.waitForURL('**/index.html');
+              await pagina.locator('#lista-arcos > *').first().waitFor();
+              await pagina.locator('#arcos').scrollIntoViewIfNeeded();
+              await pagina.screenshot({path: '/tmp/wiki.jpg', type:'jpeg', quality:70});
+              execFileSync('npm',['run','admin','--','demo@example.invalid'],{cwd:'backend'});
+              await pagina.goto('http://localhost:5500/admin.html');
+              await pagina.locator('#arco-titulo').fill('Arco de demonstração');
+              await pagina.locator('#arco-descricao').fill('Registro criado pelo painel durante a demonstração local.');
+              await pagina.locator('#arco-botao-salvar').click();
+              await pagina.locator('#tabela-arcos').getByText('Arco de demonstração').waitFor();
+              await pagina.locator('#painel-arcos').scrollIntoViewIfNeeded();
+              await pagina.screenshot({path:'/tmp/painel.jpg',type:'jpeg',quality:70});
+            } finally { await navegador.close(); }
+          })().catch(e => { console.error(e.message); process.exitCode=1; });
+          JS
+          node "$RUNNER_TEMP/captura/demo.cjs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas-locais
+          path: |
+            /tmp/wiki.jpg
+            /tmp/painel.jpg
+      - name: Exportar as duas imagens para a revisão
+        run: |
+          for imagem in wiki painel; do
+            echo "INICIO_IMAGEM_$imagem"
+            base64 -w 120 "/tmp/$imagem.jpg"
+            echo "FIM_IMAGEM_$imagem"
+          done
