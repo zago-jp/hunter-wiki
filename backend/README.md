@@ -128,13 +128,15 @@ Rode o seed (passo 7) antes, ou a API responderá listas vazias.
 ## 9. Executando os testes
 
 ```bash
-npm test
+npm test -- --runInBand
 ```
 
 Os testes usam `NODE_ENV=test`, o que faz o Sequelize usar um banco SQLite em
 memória (isolado do `database.sqlite` real) e recriam o schema a cada execução
 — não é necessário rodar o seed antes de testar. Cobrem:
 
+- **`tests/banco-existente.test.js`** — criação da tabela de permissões sem perder a conta preexistente.
+- **`tests/permissoes.test.js`** — leituras e bloqueio de escrita para contas comuns.
 - **`tests/auth.test.js`** — registro de usuário, bloqueio de e-mail duplicado,
   login com credenciais corretas/incorretas.
 - **`tests/arcos.test.js`** — CRUD completo de arcos e bloqueio de acesso sem token.

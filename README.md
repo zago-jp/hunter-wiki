@@ -2,7 +2,9 @@
 
 Enciclopédia web de Hunter × Hunter com páginas de arcos, personagens e Nen. A interface em HTML, CSS e JavaScript consome uma API REST em Express. Os dados ficam em SQLite via Sequelize, e o painel de gerenciamento permite cadastrar, editar e remover conteúdo.
 
-![Banner usado na página inicial da Hunter Wiki](frontend/assets/imagens/geral/banner-home.jpg)
+![Lista de arcos da wiki em execução](docs/wiki.jpg)
+
+![Painel após o cadastro de um arco de demonstração](docs/painel.jpg)
 
 ## Executar localmente
 
@@ -12,11 +14,12 @@ Use Node.js 24 LTS, npm e Python 3 para servir a interface. Em um terminal, a pa
 cd backend
 npm ci
 cp .env.example .env
+export JWT_SECRET=$(node -p "require('node:crypto').randomBytes(32).toString('hex')")
 npm run seed
 npm start
 ```
 
-No PowerShell, use `Copy-Item .env.example .env`. Antes do primeiro uso, defina um `JWT_SECRET` aleatório exclusivo no `.env` local. O back-end responde em `http://localhost:3000`. O seed carrega o conteúdo inicial de arcos, personagens e Nen.
+No PowerShell, use `Copy-Item .env.example .env`. No lugar de `export`, execute `$env:JWT_SECRET = node -p "require('node:crypto').randomBytes(32).toString('hex')"` antes de `npm start`. O back-end responde em `http://localhost:3000`. O seed carrega o conteúdo inicial de arcos, personagens e Nen.
 
 Em outro terminal, a partir da raiz:
 
@@ -44,13 +47,14 @@ O registro público cria leitores. A API verifica a permissão no banco a cada e
 
 ## Testes
 
-Dentro de `backend/`, execute `npm test -- --runInBand`. A suíte usa Jest, Supertest e um banco SQLite em memória. A suíte cobre também as permissões de leitura e escrita.
+Dentro de `backend/`, execute `npm test -- --runInBand`. A suíte usa Jest, Supertest e um banco SQLite em memória. A suíte tem 32 casos de integração, incluindo as permissões de leitura e escrita e a atualização de um banco existente.
 
 | Arquivo | Casos | O que verifica |
 | --- | ---: | --- |
 | [Autenticação](backend/tests/auth.test.js) | 4 | Cadastro, e-mail duplicado, login e senha incorreta |
 | [Arcos](backend/tests/arcos.test.js) | 6 | Acesso autenticado, operações de cadastro e arco inexistente |
 | [Personagens](backend/tests/personagens.test.js) | 7 | Acesso, cadastro, consulta, alteração, remoção e validação de campos |
+| [Banco existente](backend/tests/banco-existente.test.js) | 1 | Preservação de uma conta ao criar a tabela de permissões |
 | [Permissões](backend/tests/permissoes.test.js) | 6 | Leitura por usuários comuns e recusa das três operações de escrita nos três recursos |
 | [Nen](backend/tests/nen.test.js) | 8 | Operações sobre as seções, validação de campos e consulta ao guia completo |
 
