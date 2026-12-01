@@ -4,7 +4,10 @@ const Usuario = require("./Usuario");
 const Personagem = require("./Personagem");
 const SecaoNen = require("./SecaoNen");
 
+const Administrador = require("./Administrador");
+
 module.exports = {
+  Administrador,
   sequelize,
   Arco,
   Usuario,

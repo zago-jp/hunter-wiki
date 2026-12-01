@@ -9,12 +9,14 @@ const {
   remover
 } = require("../controllers/personagemController");
 
+const exigirAdministrador = require("../middlewares/exigirAdministrador");
+
 router.use(autenticar);
 
 router.get("/", listar);
 router.get("/:id", buscarPorId);
-router.post("/", criar);
-router.put("/:id", atualizar);
-router.delete("/:id", remover);
+router.post("/", exigirAdministrador, criar);
+router.put("/:id", exigirAdministrador, atualizar);
+router.delete("/:id", exigirAdministrador, remover);
 
 module.exports = router;
