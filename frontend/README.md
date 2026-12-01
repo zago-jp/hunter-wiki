@@ -30,20 +30,7 @@ frontend/
 
 - O back-end (pasta `../backend`) rodando em `http://localhost:3000`, com o
   banco populado (`npm run seed`) — veja o [README da API](../backend/README.md).
-- Qualquer servidor HTTP estático para servir os arquivos do front-end (não
-  funciona por `fetch` em `file://` em todos os navegadores). Algumas opções:
-
-```bash
-# Opção 1: extensão "Live Server" do VS Code (clique com o botão direito em index.html)
-
-# Opção 2: pacote serve
-npx serve .
-
-# Opção 3: servidor http embutido do Python
-python3 -m http.server 5500
-```
-
-Depois, acesse a URL indicada pelo servidor (ex.: `http://localhost:5500`).
+- A partir da raiz do repositório, no PowerShell ou no Bash, execute `python -m http.server 5500 --bind 127.0.0.1 --directory frontend`. Abra [localhost:5500](http://localhost:5500). No Windows também pode usar `py -3` em lugar de `python`.
 
 ## 3. Configurando a URL da API
 
@@ -68,7 +55,7 @@ Se o back-end rodar em outra porta/host, altere apenas essa constante.
 4. Todas as chamadas seguintes à API enviam automaticamente o cabeçalho
    `Authorization: Bearer <token>`. Se a API responder `401` (token
    ausente/expirado), o front-end limpa o token e volta para `login.html`.
-5. Enquanto autenticado, o menu de navegação exibe o link **Admin**.
+5. O menu exibe **Admin** após o login. A API exige permissão administrativa para salvar ou remover conteúdo. Veja o [roteiro de promoção e cadastro de um arco](../README.md#experimentar-o-painel-local).
 
 ## 5. De onde vêm os dados (leitura)
 

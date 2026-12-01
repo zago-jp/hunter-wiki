@@ -3,16 +3,18 @@ process.env.JWT_SECRET = "segredo_de_teste";
 
 const request = require("supertest");
 const app = require("../src/app");
-const { sequelize } = require("../src/models");
+const { sequelize, Administrador } = require("../src/models");
 
 let token;
 
 beforeAll(async () => {
   await sequelize.sync({ force: true });
 
-  await request(app)
+  const cadastro = await request(app)
     .post("/auth/registro")
     .send({ nome: "Teste Nen", email: "nen@teste.com", senha: "123456" });
+
+  await Administrador.create({ usuarioId: cadastro.body.id });
 
   const login = await request(app)
     .post("/auth/login")

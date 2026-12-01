@@ -39,7 +39,7 @@ página teve que ser reescrita.
 
 `SecaoNen` representa cada bloco do guia de Nen (introdução, aura, técnicas
 básicas, técnicas avançadas, tipos, condições e restrições, exemplos, glossário)
-como uma linha independente, editável separadamente. A rota pública `GET /nen`
+como uma linha independente, editável separadamente. A rota autenticada `GET /nen`
 agrega todas as seções de volta em um único objeto (mesmo formato do antigo
 `data/nem.json`) para a página `nem.html` continuar funcionando sem alterações.
 
@@ -66,14 +66,14 @@ backend/
 
 ## 4. Pré-requisitos
 
-- Node.js 18 ou superior
+- Node.js 24
 - npm
 
 ## 5. Instalação
 
 ```bash
 cd backend
-npm install
+npm ci
 ```
 
 ## 6. Configuração do ambiente
@@ -83,6 +83,8 @@ Copie o arquivo de exemplo e ajuste os valores se necessário:
 ```bash
 cp .env.example .env
 ```
+
+No PowerShell, use `Copy-Item .env.example .env`. Defina um `JWT_SECRET` aleatório exclusivo no arquivo local.
 
 Variáveis disponíveis:
 
@@ -140,6 +142,8 @@ memória (isolado do `database.sqlite` real) e recriam o schema a cada execuçã
 - **`tests/nen.test.js`** — CRUD completo das seções de Nen, agregação em `/nen` e bloqueio de acesso sem token.
 
 ## 10. Autenticação
+
+As consultas de conteúdo exigem JWT. Para criar, editar e remover conteúdo, o usuário também precisa constar na tabela de administradores. O registro cria uma conta comum, e a API responde `403` às tentativas de escrita dessa conta. Para promover uma conta existente, execute `npm run admin -- seu-email@example.org` em `backend/`, usando o e-mail cadastrado. Ao iniciar, o Sequelize cria a tabela de permissões também em bancos existentes.
 
 Todas as rotas, exceto `/`, `/auth/login` e `/auth/registro`, exigem um token JWT
 válido enviado no cabeçalho:
