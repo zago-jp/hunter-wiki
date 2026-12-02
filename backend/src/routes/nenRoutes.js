@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const validarEntrada = require("../middlewares/validarEntrada");
 const autenticar = require("../middlewares/authMiddleware");
 const {
   listarAgregado,
@@ -20,8 +21,8 @@ router.get("/", listarAgregado);
 // CRUD administrativo, seção por seção (introdução, aura, técnicas...).
 router.get("/secoes", listarSecoes);
 router.get("/secoes/:id", buscarSecao);
-router.post("/secoes", exigirAdministrador, criar);
-router.put("/secoes/:id", exigirAdministrador, atualizar);
+router.post("/secoes", exigirAdministrador, validarEntrada("nen"), criar);
+router.put("/secoes/:id", exigirAdministrador, validarEntrada("nen", true), atualizar);
 router.delete("/secoes/:id", exigirAdministrador, remover);
 
 module.exports = router;
