@@ -49,3 +49,9 @@ describe("Autenticação", () => {
     expect(resposta.statusCode).toBe(401);
   });
 });
+test("rejeita e-mail ou senha de tipo inválido", async () => {
+  await request(app).post("/auth/registro")
+    .send({ nome: "Teste", email: "endereço inválido", senha: "valida123" }).expect(400);
+  await request(app).post("/auth/login")
+    .send({ email: "teste@example.invalid", senha: 123 }).expect(400);
+});

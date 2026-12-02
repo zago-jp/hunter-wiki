@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const validarEntrada = require("../middlewares/validarEntrada");
 const autenticar = require("../middlewares/authMiddleware");
 const {
   listar,
@@ -15,8 +16,8 @@ router.use(autenticar);
 
 router.get("/", listar);
 router.get("/:id", buscarPorId);
-router.post("/", exigirAdministrador, criar);
-router.put("/:id", exigirAdministrador, atualizar);
+router.post("/", exigirAdministrador, validarEntrada("arco"), criar);
+router.put("/:id", exigirAdministrador, validarEntrada("arco", true), atualizar);
 router.delete("/:id", exigirAdministrador, remover);
 
 module.exports = router;

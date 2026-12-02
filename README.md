@@ -59,3 +59,9 @@ Dentro de `backend/`, execute `npm test -- --runInBand`. A suíte usa Jest, Supe
 | [Nen](backend/tests/nen.test.js) | 8 | Operações sobre as seções, validação de campos e consulta ao guia completo |
 
 Veja o [guia da API](backend/README.md) para o contrato dos endpoints e o [guia da interface](frontend/README.md) para o fluxo das páginas e do painel.
+
+## Contrato HTTP
+
+Envie JSON para `POST /auth/registro` com `nome`, `email` e `senha`. Use o token obtido em `POST /auth/login` no cabeçalho `Authorization: Bearer <token>`. Sem autenticação, as rotas de conteúdo devolvem 401. Uma conta leitora recebe 403 em alterações. Com uma conta promovida, `POST /arcos` aceita `titulo`, `descricao` e campos opcionais como `slug` e `ordem`. Entrada inválida devolve 400 e um valor único repetido devolve 409.
+
+Para restringir acessos por navegador na implantação, configure `CORS_ORIGINS` com as origens permitidas separadas por vírgula.
