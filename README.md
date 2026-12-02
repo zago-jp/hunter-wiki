@@ -2,6 +2,8 @@
 
 Enciclopédia web de Hunter × Hunter com páginas de arcos, personagens e Nen. A interface em HTML, CSS e JavaScript consome uma API REST em Express. Os dados ficam em SQLite via Sequelize, e o painel de gerenciamento permite cadastrar, editar e remover conteúdo.
 
+[Guia da API](backend/README.md) · [Guia da interface](frontend/README.md) · [Testes no Actions](https://github.com/zago-jp/hunter-wiki/actions/workflows/testes.yml)
+
 ![Lista de arcos da wiki em execução](docs/wiki.jpg)
 
 ![Painel após o cadastro de um arco de demonstração](docs/painel.jpg)
