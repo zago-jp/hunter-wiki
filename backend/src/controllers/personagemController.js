@@ -40,16 +40,16 @@ async function encontrarPersonagem(identificador) {
   return Personagem.findOne({ where: { slug: identificador } });
 }
 
-async function listar(req, res) {
+async function listar(req, res, next) {
   try {
     const personagens = await Personagem.findAll({ order: [["ordem", "ASC"]] });
     return res.status(200).json(personagens.map(paraFormatoFrontend));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao listar personagens.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function buscarPorId(req, res) {
+async function buscarPorId(req, res, next) {
   try {
     const personagem = await encontrarPersonagem(req.params.id);
     if (!personagem) {
@@ -57,11 +57,11 @@ async function buscarPorId(req, res) {
     }
     return res.status(200).json(paraFormatoFrontend(personagem));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao buscar personagem.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function criar(req, res) {
+async function criar(req, res, next) {
   try {
     const {
       slug, nome, nomeOriginal, grupo, subgrupo, imagem, ordem,
@@ -89,11 +89,11 @@ async function criar(req, res) {
 
     return res.status(201).json(paraFormatoFrontend(personagem));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao criar personagem.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function atualizar(req, res) {
+async function atualizar(req, res, next) {
   try {
     const personagem = await Personagem.findByPk(req.params.id);
     if (!personagem) {
@@ -120,11 +120,11 @@ async function atualizar(req, res) {
 
     return res.status(200).json(paraFormatoFrontend(personagem));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao atualizar personagem.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function remover(req, res) {
+async function remover(req, res, next) {
   try {
     const personagem = await Personagem.findByPk(req.params.id);
     if (!personagem) {
@@ -134,7 +134,7 @@ async function remover(req, res) {
     await personagem.destroy();
     return res.status(204).send();
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao remover personagem.", detalhes: erro.message });
+    return next(erro);
   }
 }
 

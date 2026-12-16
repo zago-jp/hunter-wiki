@@ -44,16 +44,16 @@ async function encontrarArco(identificador) {
   return Arco.findOne({ where: { slug: identificador } });
 }
 
-async function listar(req, res) {
+async function listar(req, res, next) {
   try {
     const arcos = await Arco.findAll({ order: [["ordem", "ASC"]] });
     return res.status(200).json(arcos.map(paraFormatoFrontend));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao listar arcos.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function buscarPorId(req, res) {
+async function buscarPorId(req, res, next) {
   try {
     const arco = await encontrarArco(req.params.id);
     if (!arco) {
@@ -61,11 +61,11 @@ async function buscarPorId(req, res) {
     }
     return res.status(200).json(paraFormatoFrontend(arco));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao buscar arco.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function criar(req, res) {
+async function criar(req, res, next) {
   try {
     const { titulo, descricao, imagem, ordem, slug } = req.body;
 
@@ -76,11 +76,11 @@ async function criar(req, res) {
     const arco = await Arco.create({ titulo, descricao, imagem, ordem, slug });
     return res.status(201).json(arco);
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao criar arco.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function atualizar(req, res) {
+async function atualizar(req, res, next) {
   try {
     const arco = await Arco.findByPk(req.params.id);
     if (!arco) {
@@ -97,11 +97,11 @@ async function atualizar(req, res) {
 
     return res.status(200).json(arco);
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao atualizar arco.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function remover(req, res) {
+async function remover(req, res, next) {
   try {
     const arco = await Arco.findByPk(req.params.id);
     if (!arco) {
@@ -111,7 +111,7 @@ async function remover(req, res) {
     await arco.destroy();
     return res.status(204).send();
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao remover arco.", detalhes: erro.message });
+    return next(erro);
   }
 }
 

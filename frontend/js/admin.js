@@ -39,38 +39,68 @@ function alternarAbas() {
   });
 }
 
+function celulaTexto(valor) {
+  const celula = document.createElement("td");
+  celula.textContent = valor ?? "";
+  return celula;
+}
+
+function celulaImagem(valor) {
+  const celula = celulaTexto("-");
+  if (typeof valor !== "string" || !valor.trim()) return celula;
+  try {
+    const url = new URL(valor, window.location.href);
+    if (!["http:", "https:"].includes(url.protocol)) return celula;
+    const imagem = document.createElement("img");
+    imagem.src = valor;
+    imagem.alt = "";
+    celula.replaceChildren(imagem);
+  } catch {
+    // Imagens inválidas mantêm o indicador de ausência.
+  }
+  return celula;
+}
+
+function celulaAcoes(editar, remover) {
+  const celula = document.createElement("td");
+  for (const [texto, acao] of [["Editar", editar], ["Remover", remover]]) {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.textContent = texto;
+    botao.addEventListener("click", acao);
+    celula.appendChild(botao);
+  }
+  return celula;
+}
+
+function mensagemTabela(corpo, colunas, texto) {
+  const linha = document.createElement("tr");
+  const celula = celulaTexto(texto);
+  celula.colSpan = colunas;
+  linha.appendChild(celula);
+  corpo.replaceChildren(linha);
+}
+
 // --- Arcos ---------------------------------------------------------------
 
 async function carregarArcos() {
   const corpo = document.querySelector("#tabela-arcos");
-  corpo.innerHTML = "<tr><td colspan=\"4\">Carregando...</td></tr>";
+  mensagemTabela(corpo, 4, "Carregando...");
   try {
-    const arcos = await window.HXHApi.getArcos();
-    corpo.innerHTML = "";
-    arcos.forEach(function (arco) {
+    const itens = await window.HXHApi.getArcos();
+    corpo.replaceChildren();
+    for (const arco of itens) {
       const linha = document.createElement("tr");
-      linha.innerHTML =
-        "<td>" + (arco.imagem ? "<img src=\"" + arco.imagem + "\" alt=\"\">" : "-") + "</td>" +
-        "<td>" + (arco.nome || "") + "</td>" +
-        "<td>" + (arco.ordem != null ? arco.ordem : "") + "</td>" +
-        "<td>" +
-        "<button type=\"button\" data-editar=\"" + arco.dbId + "\">Editar</button>" +
-        "<button type=\"button\" data-remover=\"" + arco.dbId + "\">Remover</button>" +
-        "</td>";
+      linha.append(
+        celulaImagem(arco.imagem),
+        celulaTexto(arco.nome),
+        celulaTexto(arco.ordem),
+        celulaAcoes(() => preencherFormArco(arco), () => removerArco(arco.dbId))
+      );
       corpo.appendChild(linha);
-    });
-
-    corpo.querySelectorAll("[data-editar]").forEach(function (botao) {
-      botao.addEventListener("click", function () {
-        const arco = arcos.find(function (a) { return String(a.dbId) === botao.dataset.editar; });
-        preencherFormArco(arco);
-      });
-    });
-    corpo.querySelectorAll("[data-remover]").forEach(function (botao) {
-      botao.addEventListener("click", function () { removerArco(botao.dataset.remover); });
-    });
+    }
   } catch (erro) {
-    corpo.innerHTML = "<tr><td colspan=\"4\">Erro ao carregar arcos: " + erro.message + "</td></tr>";
+    mensagemTabela(corpo, 4, "Erro ao carregar arcos: " + erro.message);
   }
 }
 
@@ -139,35 +169,23 @@ function iniciarFormArco() {
 
 async function carregarPersonagens() {
   const corpo = document.querySelector("#tabela-personagens");
-  corpo.innerHTML = "<tr><td colspan=\"5\">Carregando...</td></tr>";
+  mensagemTabela(corpo, 5, "Carregando...");
   try {
-    const personagens = await window.HXHApi.getPersonagens();
-    corpo.innerHTML = "";
-    personagens.forEach(function (personagem) {
+    const itens = await window.HXHApi.getPersonagens();
+    corpo.replaceChildren();
+    for (const personagem of itens) {
       const linha = document.createElement("tr");
-      linha.innerHTML =
-        "<td>" + (personagem.imagem ? "<img src=\"" + personagem.imagem + "\" alt=\"\">" : "-") + "</td>" +
-        "<td>" + (personagem.nome || "") + "</td>" +
-        "<td>" + (personagem.grupo || "") + "</td>" +
-        "<td>" + (personagem.ordem != null ? personagem.ordem : "") + "</td>" +
-        "<td>" +
-        "<button type=\"button\" data-editar=\"" + personagem.dbId + "\">Editar</button>" +
-        "<button type=\"button\" data-remover=\"" + personagem.dbId + "\">Remover</button>" +
-        "</td>";
+      linha.append(
+        celulaImagem(personagem.imagem),
+        celulaTexto(personagem.nome),
+        celulaTexto(personagem.grupo),
+        celulaTexto(personagem.ordem),
+        celulaAcoes(() => preencherFormPersonagem(personagem), () => removerPersonagem(personagem.dbId))
+      );
       corpo.appendChild(linha);
-    });
-
-    corpo.querySelectorAll("[data-editar]").forEach(function (botao) {
-      botao.addEventListener("click", function () {
-        const personagem = personagens.find(function (p) { return String(p.dbId) === botao.dataset.editar; });
-        preencherFormPersonagem(personagem);
-      });
-    });
-    corpo.querySelectorAll("[data-remover]").forEach(function (botao) {
-      botao.addEventListener("click", function () { removerPersonagem(botao.dataset.remover); });
-    });
+    }
   } catch (erro) {
-    corpo.innerHTML = "<tr><td colspan=\"5\">Erro ao carregar personagens: " + erro.message + "</td></tr>";
+    mensagemTabela(corpo, 5, "Erro ao carregar personagens: " + erro.message);
   }
 }
 
@@ -242,34 +260,22 @@ function iniciarFormPersonagem() {
 
 async function carregarSecoesNen() {
   const corpo = document.querySelector("#tabela-nen");
-  corpo.innerHTML = "<tr><td colspan=\"4\">Carregando...</td></tr>";
+  mensagemTabela(corpo, 4, "Carregando...");
   try {
-    const secoes = await window.HXHApi.getSecoesNen();
-    corpo.innerHTML = "";
-    secoes.forEach(function (secao) {
+    const itens = await window.HXHApi.getSecoesNen();
+    corpo.replaceChildren();
+    for (const secao of itens) {
       const linha = document.createElement("tr");
-      linha.innerHTML =
-        "<td>" + secao.slug + "</td>" +
-        "<td>" + (secao.titulo || "") + "</td>" +
-        "<td>" + (secao.ordem != null ? secao.ordem : "") + "</td>" +
-        "<td>" +
-        "<button type=\"button\" data-editar=\"" + secao.id + "\">Editar</button>" +
-        "<button type=\"button\" data-remover=\"" + secao.id + "\">Remover</button>" +
-        "</td>";
+      linha.append(
+        celulaTexto(secao.slug),
+        celulaTexto(secao.titulo),
+        celulaTexto(secao.ordem),
+        celulaAcoes(() => preencherFormNen(secao), () => removerSecaoNen(secao.id))
+      );
       corpo.appendChild(linha);
-    });
-
-    corpo.querySelectorAll("[data-editar]").forEach(function (botao) {
-      botao.addEventListener("click", function () {
-        const secao = secoes.find(function (s) { return String(s.id) === botao.dataset.editar; });
-        preencherFormNen(secao);
-      });
-    });
-    corpo.querySelectorAll("[data-remover]").forEach(function (botao) {
-      botao.addEventListener("click", function () { removerSecaoNen(botao.dataset.remover); });
-    });
+    }
   } catch (erro) {
-    corpo.innerHTML = "<tr><td colspan=\"4\">Erro ao carregar seções: " + erro.message + "</td></tr>";
+    mensagemTabela(corpo, 4, "Erro ao carregar seções: " + erro.message);
   }
 }
 

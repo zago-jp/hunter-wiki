@@ -2,7 +2,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { Usuario } = require("../models");
 
-async function registrar(req, res) {
+async function registrar(req, res, next) {
   try {
     const { nome, email, senha } = req.body;
 
@@ -24,11 +24,11 @@ async function registrar(req, res) {
       email: usuario.email
     });
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao registrar usuário.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function login(req, res) {
+async function login(req, res, next) {
   try {
     const { email, senha } = req.body;
 
@@ -54,7 +54,7 @@ async function login(req, res) {
 
     return res.status(200).json({ token });
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao fazer login.", detalhes: erro.message });
+    return next(erro);
   }
 }
 

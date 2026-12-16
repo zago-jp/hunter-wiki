@@ -22,7 +22,7 @@ function paraFormatoAdmin(secao) {
 // Formato usado pelo guia público (nem.html): um objeto único com uma chave
 // por seção, igual ao antigo data/nem.json — mantém o front-end funcionando
 // sem alterações, mesmo com os dados agora vindo de várias linhas no banco.
-async function listarAgregado(req, res) {
+async function listarAgregado(req, res, next) {
   try {
     const secoes = await SecaoNen.findAll({ order: [["ordem", "ASC"]] });
     const guia = {};
@@ -36,22 +36,22 @@ async function listarAgregado(req, res) {
     });
     return res.status(200).json(guia);
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao carregar guia de Nen.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
 // Listagem "crua" das seções, usada pelo painel administrativo para
 // criar/editar/remover cada bloco do guia individualmente.
-async function listarSecoes(req, res) {
+async function listarSecoes(req, res, next) {
   try {
     const secoes = await SecaoNen.findAll({ order: [["ordem", "ASC"]] });
     return res.status(200).json(secoes.map(paraFormatoAdmin));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao listar seções de Nen.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function buscarSecao(req, res) {
+async function buscarSecao(req, res, next) {
   try {
     const secao = await SecaoNen.findByPk(req.params.id);
     if (!secao) {
@@ -59,11 +59,11 @@ async function buscarSecao(req, res) {
     }
     return res.status(200).json(paraFormatoAdmin(secao));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao buscar seção.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function criar(req, res) {
+async function criar(req, res, next) {
   try {
     const { slug, titulo, imagem, ordem, conteudo } = req.body;
 
@@ -81,11 +81,11 @@ async function criar(req, res) {
 
     return res.status(201).json(paraFormatoAdmin(secao));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao criar seção.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function atualizar(req, res) {
+async function atualizar(req, res, next) {
   try {
     const secao = await SecaoNen.findByPk(req.params.id);
     if (!secao) {
@@ -105,11 +105,11 @@ async function atualizar(req, res) {
     await secao.update(atualizacoes);
     return res.status(200).json(paraFormatoAdmin(secao));
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao atualizar seção.", detalhes: erro.message });
+    return next(erro);
   }
 }
 
-async function remover(req, res) {
+async function remover(req, res, next) {
   try {
     const secao = await SecaoNen.findByPk(req.params.id);
     if (!secao) {
@@ -119,7 +119,7 @@ async function remover(req, res) {
     await secao.destroy();
     return res.status(204).send();
   } catch (erro) {
-    return res.status(500).json({ erro: "Erro ao remover seção.", detalhes: erro.message });
+    return next(erro);
   }
 }
 

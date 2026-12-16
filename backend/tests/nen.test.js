@@ -114,3 +114,13 @@ describe("Rotas de Nen", () => {
     expect(resposta.statusCode).toBe(404);
   });
 });
+
+test("rejeita ordem e conteúdo inválidos e devolve 409 para slug repetido", async () => {
+  const rota = "/nen/secoes";
+  const dados = { slug: "secao-teste", titulo: "Seção", ordem: 0, conteudo: [] };
+  const post = (body) => request(app).post(rota).set("Authorization", `Bearer ${token}`).send(body);
+  await post({ ...dados, ordem: 1.5 }).expect(400);
+  await post({ ...dados, conteudo: "JSON incompleto" }).expect(400);
+  await post(dados).expect(201);
+  await post(dados).expect(409);
+});
