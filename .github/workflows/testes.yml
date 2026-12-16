@@ -45,30 +45,3 @@ jobs:
           trap "kill $!" EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:5500/login.html >/dev/null
           npx playwright test browser/login.spec.js
-  atualizar_lock:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/portfolio/revisao-2026'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - working-directory: backend
-        run: |
-          cp package-lock.json "$RUNNER_TEMP/base.json"
-          node -e 'const p=require("./package.json");p.overrides={"glob@>=10 <14.0.6":"^14.0.6","minimatch@>=7 <11.0.8":"^11.0.8","sequelize":{"uuid":"^11.1.1"},"tar":"^8.0.2"};require("fs").writeFileSync("package.json",JSON.stringify(p))'
-          npm update --package-lock-only --ignore-scripts
-          node <<'JS'
-          const old = require(process.env.RUNNER_TEMP + '/base.json').packages;
-          const current = require('./package-lock.json').packages;
-          for (const p of new Set([...Object.keys(old), ...Object.keys(current)])) {
-            if (!p.startsWith('node_modules/') || JSON.stringify(old[p]) === JSON.stringify(current[p])) continue;
-            const pkg = current[p];
-            if (pkg && !pkg.resolved?.startsWith('https://registry.npmjs.org/')) throw Error('Registro inesperado');
-            console.log('LOCKDELTA ' + JSON.stringify([p, pkg ?? null]));
-          }
-          console.log('LOCKEND ' + Object.keys(current).length);
-          JS
-
