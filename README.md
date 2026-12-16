@@ -49,7 +49,7 @@ O registro público cria leitores. A API verifica a permissão no banco a cada e
 
 ## Testes
 
-Dentro de `backend/`, execute `npm test -- --runInBand`. A suíte usa Jest, Supertest e um banco SQLite em memória. A suíte tem 32 casos de integração, incluindo as permissões de leitura e escrita e a atualização de um banco existente.
+Dentro de `backend/`, execute `npm test -- --runInBand`. A suíte usa Jest, Supertest e um banco SQLite em memória. A suíte cobre as permissões de leitura e escrita e a atualização de um banco existente.
 
 | Arquivo | Casos | O que verifica |
 | --- | ---: | --- |
@@ -67,3 +67,11 @@ Veja o [guia da API](backend/README.md) para o contrato dos endpoints e o [guia 
 Envie JSON para `POST /auth/registro` com `nome`, `email` e `senha`. Use o token obtido em `POST /auth/login` no cabeçalho `Authorization: Bearer <token>`. Sem autenticação, as rotas de conteúdo devolvem 401. Uma conta leitora recebe 403 em alterações. Com uma conta promovida, `POST /arcos` aceita `titulo`, `descricao` e campos opcionais como `slug` e `ordem`. Entrada inválida devolve 400 e um valor único repetido devolve 409.
 
 Para restringir acessos por navegador na implantação, configure `CORS_ORIGINS` com as origens permitidas separadas por vírgula.
+
+## Ambiente de demonstração e acesso
+
+O navegador usa frontend/js/config.js → cliente HTTP → rotas Express → verificação do JWT e, nas escritas, do administrador → Sequelize. O cadastro cria um leitor. Uma conta comum pode consultar, mas recebe 403 ao escrever. O retorno 401 encerra a sessão da aba. A credencial permanece acessível ao JavaScript dessa origem enquanto a aba estiver aberta.
+
+Para uma demonstração, configure DB_STORAGE com um caminho novo em diretório temporário antes de iniciar o servidor e de carregar os dados. Use CORS_ORIGINS com a origem exata da interface. Configure SONAR_TOKEN somente no ambiente do scanner. O token anterior deve ser revogado na origem.
+
+No diretório backend, compare npm audit --omit=dev com npm audit para separar pacotes de execução das ferramentas de teste. Para testar a interface, sirva frontend em 127.0.0.1:5500 e execute o cenário browser/login.spec.js com Playwright Test e Chromium conforme o fluxo de CI.

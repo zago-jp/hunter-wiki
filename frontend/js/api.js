@@ -6,7 +6,7 @@
    *
    * Centraliza:
    * - a URL base do backend;
-   * - o armazenamento do token JWT (localStorage);
+   * - o armazenamento do token JWT (sessionStorage);
    * - chamadas autenticadas (GET/POST/PUT/DELETE) com o header Authorization;
    * - o redirecionamento automático para login.html quando o token
    *   não existe ou expira (resposta 401).
@@ -15,19 +15,27 @@
    * Toda leitura de dados passa por aqui, que por sua vez conversa com a API.
    */
 
-  const API_BASE_URL = "http://localhost:3000";
-  const CHAVE_TOKEN = "hxh_token";
+  const base = new URL(window.HXH_API_URL || "http://localhost:3000");
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname);
+  if (base.username || base.password || base.search || base.hash ||
+      !(base.protocol === "https:" || (local && base.protocol === "http:"))) {
+    throw new Error("Configure uma URL HTTPS ou um servidor local para a API.");
+  }
+  const API_BASE_URL = base.href.replace(/\/+$/, "");
+  // Descarta sessões persistentes de versões anteriores.
+  localStorage.removeItem("hxh_token");
+  const CHAVE_TOKEN = "hxh_token:" + API_BASE_URL;
 
   function obterToken() {
-    return localStorage.getItem(CHAVE_TOKEN);
+    return sessionStorage.getItem(CHAVE_TOKEN);
   }
 
   function definirToken(token) {
-    localStorage.setItem(CHAVE_TOKEN, token);
+    sessionStorage.setItem(CHAVE_TOKEN, token);
   }
 
   function limparToken() {
-    localStorage.removeItem(CHAVE_TOKEN);
+    sessionStorage.removeItem(CHAVE_TOKEN);
   }
 
   function estaAutenticado() {

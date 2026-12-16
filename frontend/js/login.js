@@ -25,6 +25,7 @@ function atualizarModoFormulario() {
 
   grupoNome.classList.toggle("is-hidden", !modoRegistro);
   campoNome.required = modoRegistro;
+  document.querySelector("#campo-senha").autocomplete = modoRegistro ? "new-password" : "current-password";
 
   alternar.textContent = modoRegistro
     ? "Já tem conta? Entrar"
@@ -40,6 +41,7 @@ function exibirErro(mensagem) {
 function definirCarregando(carregando) {
   const botao = document.querySelector("#botao-enviar");
   botao.disabled = carregando;
+  document.querySelector("#form-login").setAttribute("aria-busy", String(carregando));
   if (carregando) {
     botao.dataset.textoOriginal = botao.textContent;
     botao.textContent = "Enviando...";
@@ -66,7 +68,7 @@ async function tratarEnvio(evento) {
     }
     window.location.href = "index.html";
   } catch (erro) {
-    exibirErro(erro.message);
+    exibirErro(erro instanceof TypeError ? "Não foi possível conectar à API." : erro.message);
   } finally {
     definirCarregando(false);
   }

@@ -34,24 +34,24 @@ frontend/
 
 ## 3. Configurando a URL da API
 
-A URL base da API está centralizada em `js/api.js`:
+A URL base da API está definida em `js/config.js`:
 
 ```js
-const API_BASE_URL = "http://localhost:3000";
+window.HXH_API_URL = "http://localhost:3000";
 ```
 
-Se o back-end rodar em outra porta/host, altere apenas essa constante.
+Se o back-end rodar em outra porta/host, altere apenas essa configuração. Use HTTPS fora de localhost.
 
 ## 4. Fluxo de autenticação
 
 1. O usuário acessa qualquer página protegida (`index.html`, `arco.html`,
    `personagem.html`, `nem.html`, `admin.html`).
 2. `HXHApi.exigirAutenticacao()` verifica se existe um token JWT salvo no
-   `localStorage` (chave `hxh_token`). Se não houver, redireciona para
+   `sessionStorage` (chave `hxh_token:<URL da API>`). Se não houver, redireciona para
    `login.html`.
 3. Em `login.html`, o usuário faz login ou cria uma conta
    (`POST /auth/login` / `POST /auth/registro`). O token retornado é salvo no
-   `localStorage`.
+   `sessionStorage`.
 4. Todas as chamadas seguintes à API enviam automaticamente o cabeçalho
    `Authorization: Bearer <token>`. Se a API responder `401` (token
    ausente/expirado), o front-end limpa o token e volta para `login.html`.
