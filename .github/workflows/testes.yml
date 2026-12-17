@@ -17,3 +17,31 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm test -- --runInBand
+  dependencias:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        escopo: [production, completo]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: backend
+        run: |
+          if [ "${{ matrix.escopo }}" = production ]; then npm audit --omit=dev; else npm audit; fi
+  navegador:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.56.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 5500 --bind 127.0.0.1 --directory frontend &
+          trap "kill $!" EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:5500/login.html >/dev/null
+          npx playwright test browser/login.spec.js

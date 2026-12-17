@@ -76,7 +76,14 @@
     imagem.alt = alt || "";
     imagem.loading = "lazy";
     aplicarFallbackImagem(imagem, fallback);
-    imagem.src = caminho || fallback || PLACEHOLDER_IMAGEM;
+    let origem = fallback || PLACEHOLDER_IMAGEM;
+    if (caminho) {
+      try {
+        const url = new URL(caminho, window.location.href);
+        if (["http:", "https:"].includes(url.protocol)) origem = url.href;
+      } catch { /* Mantém a imagem alternativa. */ }
+    }
+    imagem.src = origem;
   }
 
   function criarTags(valores) {
